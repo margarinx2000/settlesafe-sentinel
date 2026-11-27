@@ -13,3 +13,7 @@ jobs/deliveries/
 /cache/
 /out/
 broadcast/
+
+# foundry (contracts/)
+contracts/out/
+contracts/cache/
