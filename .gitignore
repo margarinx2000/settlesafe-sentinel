@@ -1,0 +1,15 @@
+# secrets and local state
+.env
+.sentinel/
+
+# python
+__pycache__/
+*.pyc
+
+# generated at setup time by `python3 src/run.py make-fixtures`
+jobs/deliveries/
+
+# foundry build output (the contract is compiled locally; sources are the repo)
+/cache/
+/out/
+broadcast/
