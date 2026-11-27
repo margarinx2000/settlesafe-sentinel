@@ -17,3 +17,4 @@ broadcast/
 # foundry (contracts/)
 contracts/out/
 contracts/cache/
+jobs/inbox/

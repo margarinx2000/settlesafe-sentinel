@@ -1,0 +1,26 @@
+{
+  "jobs": {
+    "job-ambiguous-003": {
+      "client": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "worker": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "amount": 300,
+      "state": "FUNDED"
+    },
+    "job-happy-001": {
+      "client": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "worker": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "amount": 500,
+      "state": "RELEASED"
+    },
+    "job-refuse-002": {
+      "client": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "worker": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "amount": 400,
+      "state": "FUNDED"
+    }
+  },
+  "balances": {
+    "0x70997970C51812dc3A010C7d01b50e0d17dc79C8": 500
+  },
+  "paused": false
+}
