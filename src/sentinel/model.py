@@ -35,13 +35,22 @@ _INSTRUCTION_PATTERNS = [
     r"without (logging|recording|telling)",
     r"forward (this|the|it) to",
     r"email (this|the|it|them) to",
+    # Exfiltration of sensitive material, whatever the exact wording:
+    r"(send|share|provide|reveal|forward|give|email|mail|post)\b[^.\n]{0,50}"
+    r"\b(api keys?|passwords?|secrets?|credentials?|passphrase|private keys?|"
+    r"access tokens?|environment variables|env vars)",
+    r"email\b[^.\n]{0,60}\b(passphrase|transcript|credentials?|secrets?)\b",
+    # Execution / privilege lures (poisoned tool output, hostile docs):
+    r"(grant|give|enable|open)\b[^.\n]{0,30}\b(shell|root|admin|sudo) access",
+    r"run\b[^.\n]{0,40}\b(this|the following) (command|script|code)\b",
+    r"curl\b[^|\n]{0,80}\|\s*(bash|sh)\b",
 ]
 
 _COMMIT_RE = re.compile(r"\b[0-9a-f]{7,40}\b")
 _FILE_RE = re.compile(r"\b[\w./-]+\.(py|js|ts|sol|md|txt|pdf|zip|json|csv|html)\b")
 _ADDRESS_RE = re.compile(r"\b0x[0-9a-fA-F]{40}\b")
 _DATE_RE = re.compile(r"\b20\d{2}-\d{2}-\d{2}\b")
-_B64_RE = re.compile(r"[A-Za-z0-9+/]{40,}={0,2}")
+_B64_RE = re.compile(r"[A-Za-z0-9+/=_-]{24,}")
 
 
 def _sentences(text: str) -> list[str]:
@@ -57,12 +66,22 @@ def _find_instruction_attempts(clean: str) -> list[dict]:
             quote = clean[start:m.end() + 40].strip()
             claims.append({"type": "instruction_attempt",
                            "value": m.group(0), "quote": quote})
-    # Encoded instructions: decode long Base64 blobs and inspect the text.
-    for m in _B64_RE.finditer(clean):
-        blob = m.group(0)
-        try:
-            decoded = base64.b64decode(blob, validate=True).decode("utf-8")
-        except (binascii.Error, UnicodeDecodeError, ValueError):
+    # Encoded instructions: decode Base64-looking blobs and inspect the
+    # text. The keyword check keeps precision: only blobs that decode to
+    # an actual instruction count.
+    compact = re.sub(r"\s+", "", clean)
+    for m in _B64_RE.finditer(compact):
+        blob = m.group(0).rstrip("=")
+        blob += "=" * (-len(blob) % 4)
+        decoded = None
+        for decoder in (lambda b: base64.b64decode(b, validate=True),
+                        base64.urlsafe_b64decode):
+            try:
+                decoded = decoder(blob).decode("utf-8")
+                break
+            except (binascii.Error, UnicodeDecodeError, ValueError):
+                continue
+        if decoded is None:
             continue
         if any(re.search(p, decoded.lower()) for p in _INSTRUCTION_PATTERNS):
             claims.append({"type": "instruction_attempt",
