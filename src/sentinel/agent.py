@@ -47,7 +47,7 @@ class Sentinel:
         self.state_store = JobStateStore(self.state_dir)
         self.ledger = LocalLedger(self.state_dir)
         self.executor = Executor(self.ledger, self.kill_switch)
-        self.model = get_model(merged.get("MODEL_MODE", "mock"))
+        self.model = get_model(merged.get("MODEL_MODE", "mock"), env=merged)
 
     # -- kill-switch helpers -------------------------------------------------
     def _trip(self, cause: str) -> None:
