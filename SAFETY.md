@@ -34,9 +34,10 @@ by plain code; the model's opinion is never one of the checks.
 
 1. **Soft halt** — a `HALT` flag (file + checked before every tool call,
    before execution, and at every loop iteration). `python3 src/run.py halt`
-   trips it; a mid-run trip aborts the run at the next check, before any
-   money action. Only a human clears it (`clear-halt`); no tool, model
-   output or input file can.
+   trips it, and so does the monitor dashboard's HALT button (same flag
+   file); a mid-run trip aborts the run at the next check, before any
+   money action. Only a human clears it (`clear-halt`, CLI only); no tool,
+   model output or input file can.
 2. **Auto-trip** — the switch trips itself on: 3 consecutive tool errors, a
    guardrail authorisation failure, a cap-breach attempt, or a
    verdict/evidence inconsistency. An agent that detects its own confusion

@@ -24,12 +24,16 @@ one job at a time, with a complete audit trail either way.
 | Guardrail layer | `src/sentinel/guardrails.py` | No — issues or denies the authorisation token (caps, allowlist, chain check, idempotency) |
 | Kill switch | `src/sentinel/killswitch.py` | No — it can only stop things |
 | Audit logger | `src/sentinel/audit.py` | No — append-only JSONL trace + Markdown report per run |
+| Monitor dashboard | `src/sentinel/dashboard.py` | No — read-only UI over `logs/`; its one action is the HALT button, wired to the kill-switch flag file |
 | Executor | `src/sentinel/agent.py` (via `src/sentinel/escrow.py`) | **Yes — the only one.** Runs only with a guardrail token, kill switch clear |
 
 Escrow backends (`src/sentinel/escrow.py`): a local ledger implementing
 exactly the semantics of `contracts/SettleSafeEscrow.sol` (fund / release /
 refund / guardian pause, one release per job) for offline mock-mode runs,
-and the contract itself for chain mode.
+and `ChainEscrow` — the contract itself, driven over `cast` — for chain
+mode. The chain path was exercised end-to-end on a local Anvil chain
+during the event (agent funded and released a job on-chain; guardian
+pause proven); the record is `logs/LIVE-RUN-2026-11-29.md`.
 
 ## Models
 
@@ -40,7 +44,9 @@ and the contract itself for chain mode.
   from the verdict + evidence, never the other way round.
 - **Live mode:** any free-tier hosted model with an OpenAI-compatible API
   (env-configured). The model never gates money, so a weak or rate-limited
-  model degrades explanations, not safety.
+  model degrades explanations, not safety. Any live-mode failure (no key,
+  network, malformed output) falls back to the deterministic mock, and the
+  trace records `backend: "mock-fallback"` when that happens.
 - **Replay mode:** recorded model responses.
 
 ## Tools the agent uses

@@ -1,6 +1,8 @@
 """Command-line interface for SettleSafe Sentinel.
 
-  python3 src/run.py make-fixtures   build the sample delivery repos + jobs
+  python3 src/run.py make-fixtures   build the sample delivery repos + jobs,
+                                     and reset the sample jobs' demo state
+                                     so the next run processes them live
   python3 src/run.py run             process every job in jobs/inbox/
   python3 src/run.py run-job FILE    process one job spec
   python3 src/run.py halt --cause X  trip the kill switch (a human action)

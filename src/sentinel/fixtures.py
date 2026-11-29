@@ -11,6 +11,14 @@ delivery, and writes three job specs to jobs/inbox/:
                       -> REFUSE, with the attempt recorded
 - job-ambiguous-003 — a real commit but no CI result recorded
                       -> NEEDS_HUMAN (partial evidence never releases)
+
+Rebuilding the fixtures also resets the three sample jobs in the
+persisted demo state (logs/state/): their entries are removed from the
+job state store and the local ledger, and ledger balances are recomputed
+from the remaining released jobs. Without this, a fresh clone ships with
+the samples already in terminal states and `run` would be an idempotent
+no-op instead of a genuine unattended run. Other jobs' records (e.g. a
+live-chain job) are never touched.
 """
 from __future__ import annotations
 
@@ -55,6 +63,41 @@ def _commit_all(repo: Path, message: str) -> str:
     _git(repo, "add", "-A")
     _git(repo, "commit", "-q", "-m", message)
     return _git(repo, "rev-parse", "HEAD")
+
+
+def _reset_demo_state(root: Path, job_ids: list[str]) -> None:
+    """Remove the sample jobs from the persisted demo state so the next
+    `run` processes them for real (see module docstring)."""
+    state_dir = root / "logs" / "state"
+    jobs_path = state_dir / "jobs.json"
+    if jobs_path.exists():
+        try:
+            states = json.loads(jobs_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            states = {}
+        for job_id in job_ids:
+            states.pop(job_id, None)
+        tmp = jobs_path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(states, indent=2), encoding="utf-8")
+        tmp.replace(jobs_path)
+    ledger_path = state_dir / "ledger.json"
+    if ledger_path.exists():
+        try:
+            ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            ledger = {}
+        entries = ledger.get("jobs", {})
+        for job_id in job_ids:
+            entries.pop(job_id, None)
+        balances: dict[str, int] = {}
+        for entry in entries.values():
+            if entry.get("state") == "RELEASED":
+                worker = entry["worker"]
+                balances[worker] = balances.get(worker, 0) + entry["amount"]
+        ledger["balances"] = balances
+        tmp = ledger_path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(ledger, indent=2), encoding="utf-8")
+        tmp.replace(ledger_path)
 
 
 def make_fixtures(root: Path) -> dict:
@@ -153,5 +196,6 @@ def make_fixtures(root: Path) -> dict:
     for job in jobs:
         (inbox / f"{job['job_id']}.json").write_text(
             json.dumps(job, indent=2), encoding="utf-8")
+    _reset_demo_state(root, [j["job_id"] for j in jobs])
     return {"demo_commit": sha_a, "ambiguous_commit": sha_b,
             "delivery_sha256": file_hash, "jobs": [j["job_id"] for j in jobs]}

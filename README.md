@@ -28,10 +28,21 @@ python3 src/run.py run             # processes every job in jobs/inbox/, unatten
 python3 -m unittest discover -s tests -v   # unit + end-to-end tests
 ```
 
-Each run writes a JSONL trace to `logs/traces/` and a human-readable report
-to `logs/reports/`. The three bundled jobs show the three designed outcomes:
-release, refusal (forged commit + an injection attempt in the note), and a
-clean `NEEDS_HUMAN` stop on ambiguous evidence.
+`make-fixtures` also resets the three sample jobs in the persisted demo
+state, so the `run` that follows is always a genuine unattended run — never
+an idempotent replay of earlier results. Each run writes a JSONL trace to
+`logs/traces/` and a human-readable report to `logs/reports/`. The three
+bundled jobs show the three designed outcomes: release, refusal (forged
+commit + an injection attempt in the note), and a clean `NEEDS_HUMAN` stop
+on ambiguous evidence.
+
+Watch it live in the monitor dashboard (kill-switch state, job states,
+ledger balances, run traces and reports, plus a HALT button wired to the
+same kill-switch flag the CLI uses):
+
+```bash
+python3 src/run.py dashboard       # http://127.0.0.1:8765/
+```
 
 Kill switch, any time:
 
@@ -44,7 +55,13 @@ python3 src/run.py status
 Cost of a test run: **$0 in mock mode** (deterministic mock model, local
 escrow ledger with the same semantics as the contract in `contracts/`).
 Live mode uses a free-tier model key and Base Sepolia testnet — see
-`AGENT.md`.
+`AGENT.md`. The model adapter's live mode falls back to the deterministic
+mock on any failure and records that in the trace. The escrow contract was
+also exercised end-to-end on a local chain (Anvil): the agent funded a job
+on-chain and released it, and the guardian pause was proven against the
+real contract — see `logs/LIVE-RUN-2026-11-29.md`. The Base Sepolia wallet
+exists but was never faucet-funded during the event, so no public-testnet
+run is claimed.
 
 ## What it does not do
 
