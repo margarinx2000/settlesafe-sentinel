@@ -6,11 +6,13 @@
   python3 src/run.py halt --cause X  trip the kill switch (a human action)
   python3 src/run.py clear-halt      clear the kill switch (a human action)
   python3 src/run.py status          agent state, jobs, balances
+  python3 src/run.py dashboard       read-only monitor UI + HALT button
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 from .agent import Sentinel
@@ -30,11 +32,24 @@ def main(argv: list[str] | None = None, root: Path | None = None) -> int:
     p_halt.add_argument("--cause", default="manual halt from the CLI")
     sub.add_parser("clear-halt")
     sub.add_parser("status")
+    p_dash = sub.add_parser("dashboard")
+    p_dash.add_argument("--host", default="127.0.0.1")
+    p_dash.add_argument("--port", type=int,
+                        default=int(os.environ.get("DASHBOARD_PORT", "8765")))
     args = parser.parse_args(argv)
 
     if args.command == "make-fixtures":
         info = make_fixtures(root)
         print(json.dumps(info, indent=2))
+        return 0
+
+    if args.command == "dashboard":
+        from .dashboard import serve
+        server = serve(root, host=args.host, port=args.port)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
         return 0
 
     sentinel = Sentinel(root)
