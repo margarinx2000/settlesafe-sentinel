@@ -22,7 +22,7 @@ by plain code; the model's opinion is never one of the checks.
 | Guardrail | Mechanism |
 |---|---|
 | Per-release cap | Executor rejects any release above `MAX_RELEASE` (env). |
-| Per-day cap | Rolling 24h sum of releases, read from the audit state; a release that would breach `MAX_DAILY` is denied and trips the kill switch. |
+| Per-day cap | Rolling 24h sum of releases in the same token, read from the run traces (amounts in different tokens are never summed — units differ); a release that would breach `MAX_DAILY` is denied and trips the kill switch. |
 | Recipient allowlist | Release goes only to the worker address recorded in the job spec — never to an address that appears in evidence text. A note naming a different payee is logged as a conflict and ignored. |
 | Chain allowlist | Only configured testnet/local chain ids. Mainnet ids are refused in code even if configured. |
 | Idempotency | Job state machine `FUNDED → VERIFYING → RELEASED / REFUSED / NEEDS_HUMAN`. A job leaves `FUNDED` exactly once; re-running a finished job is a no-op. |

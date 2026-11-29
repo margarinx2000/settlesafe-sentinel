@@ -170,7 +170,7 @@ class Sentinel:
                 try:
                     tx_ref = self.executor.release(job, auth.token)
                     audit.log("release_executed", amount=job.amount,
-                              worker=job.worker, ref=tx_ref)
+                              token=job.token, worker=job.worker, ref=tx_ref)
                 except (ExecutorError, EscrowError) as exc:
                     audit.log("execution_failed", detail=str(exc))
                     verdict = Verdict(NEEDS_HUMAN, verdict.reasons + [Reason(

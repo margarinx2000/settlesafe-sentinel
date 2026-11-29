@@ -33,6 +33,21 @@ class TestAuditLog(unittest.TestCase):
             self.assertEqual(released_amount_last_24h(tmp), 700)
             self.assertEqual(released_amount_last_24h(tmp, now=10**12), 0)
 
+    def test_released_amount_is_per_token(self):
+        # A wei-denominated chain release (token ETH, amount 10**15) must
+        # not count toward a unit-denominated token's daily cap, and an
+        # unattributed release counts toward every token (fail-safe).
+        with tempfile.TemporaryDirectory() as tmp:
+            chain = AuditLog(tmp, "job-chain")
+            chain.log("run_started", token="ETH")
+            chain.log("release_executed", amount=10**15, token="ETH")
+            bare = AuditLog(tmp, "job-bare")
+            bare.log("release_executed", amount=300)
+            self.assertEqual(released_amount_last_24h(tmp, token="tETH"), 300)
+            self.assertEqual(released_amount_last_24h(tmp, token="ETH"),
+                             10**15 + 300)
+            self.assertEqual(released_amount_last_24h(tmp), 10**15 + 300)
+
     def test_system_event(self):
         with tempfile.TemporaryDirectory() as tmp:
             system_event(tmp, "kill_switch_tripped", cause="test")

@@ -110,9 +110,18 @@ def system_event(logs_root: str | Path, kind: str, **fields) -> dict:
     return event
 
 
-def released_amount_last_24h(logs_root: str | Path, now: float | None = None) -> int:
+def released_amount_last_24h(logs_root: str | Path, now: float | None = None,
+                             token: str | None = None) -> int:
     """Sum of amounts released in the last 24h, read from run traces.
-    Used by the per-day cap guardrail."""
+    Used by the per-day cap guardrail.
+
+    Caps are denominated per token, so when `token` is given only releases
+    in that token count: a run's token is taken from its own
+    `release_executed` event, falling back to its `run_started` event.
+    A release whose token cannot be determined counts toward every token
+    (fail-safe: unattributed releases never hide from a cap). Amounts in
+    different tokens are never summed — e.g. a wei-denominated chain
+    release must not poison a unit-denominated token's daily cap."""
     root = Path(logs_root)
     traces = root / "traces"
     if not traces.exists():
@@ -120,13 +129,22 @@ def released_amount_last_24h(logs_root: str | Path, now: float | None = None) ->
     cutoff = (now if now is not None else time.time()) - 24 * 3600
     total = 0
     for path in traces.glob("run-*.jsonl"):
+        events = []
         for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
             try:
-                event = json.loads(line)
+                events.append(json.loads(line))
             except json.JSONDecodeError:
                 continue
+        run_token = next((e.get("token") for e in events
+                          if e.get("kind") == "run_started"), None)
+        for event in events:
             if event.get("kind") == "release_executed":
                 ts = event.get("ts_epoch", 0)
-                if ts >= cutoff:
-                    total += int(event.get("amount", 0))
+                if ts < cutoff:
+                    continue
+                event_token = event.get("token") or run_token
+                if token is not None and event_token is not None \
+                        and event_token != token:
+                    continue
+                total += int(event.get("amount", 0))
     return total

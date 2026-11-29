@@ -115,10 +115,10 @@ def authorise(job: Job, verdict: Verdict, config: GuardrailConfig,
         return AuthResult(False, "CAP_PER_RELEASE",
                           f"amount {job.amount} exceeds per-release cap {config.max_release}",
                           cap_breach=True)
-    spent = released_amount_last_24h(logs_root)
+    spent = released_amount_last_24h(logs_root, token=job.token)
     if spent + job.amount > config.max_daily:
         return AuthResult(False, "CAP_DAILY",
-                          f"24h released {spent} + {job.amount} exceeds daily cap {config.max_daily}",
+                          f"24h released {spent} {job.token} + {job.amount} exceeds daily cap {config.max_daily}",
                           cap_breach=True)
     state = state_store.get(job.job_id)
     if state in JobStateStore.TERMINAL:
