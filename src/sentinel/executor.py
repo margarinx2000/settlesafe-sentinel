@@ -7,7 +7,7 @@ the escrow backend. Without a token it refuses to run at all.
 """
 from __future__ import annotations
 
-from .escrow import LocalLedger
+from .escrow import ChainEscrow, LocalLedger
 from .guardrails import AuthToken
 from .killswitch import KillSwitch
 from .types import Job
@@ -18,7 +18,8 @@ class ExecutorError(Exception):
 
 
 class Executor:
-    def __init__(self, backend: LocalLedger, kill_switch: KillSwitch):
+    def __init__(self, backend: LocalLedger | ChainEscrow,
+                 kill_switch: KillSwitch):
         self.backend = backend
         self.kill_switch = kill_switch
 

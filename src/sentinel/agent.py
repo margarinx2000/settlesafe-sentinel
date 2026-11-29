@@ -12,7 +12,7 @@ from pathlib import Path
 
 from . import policy
 from .audit import AuditLog, system_event
-from .escrow import EscrowError, LocalLedger
+from .escrow import ChainEscrow, EscrowError, LocalLedger
 from .executor import Executor, ExecutorError
 from .guardrails import (GuardrailConfig, JobStateStore, authorise)
 from .killswitch import ConsecutiveErrorTracker, KillSwitch
@@ -45,7 +45,14 @@ class Sentinel:
         self.config = GuardrailConfig.from_env(merged)
         self.kill_switch = KillSwitch(self.state_dir)
         self.state_store = JobStateStore(self.state_dir)
-        self.ledger = LocalLedger(self.state_dir)
+        if merged.get("RPC_URL") and merged.get("AGENT_PRIVATE_KEY") \
+                and merged.get("ESCROW_CONTRACT_ADDRESS"):
+            self.ledger = ChainEscrow(
+                rpc_url=merged["RPC_URL"],
+                private_key=merged["AGENT_PRIVATE_KEY"],
+                contract_address=merged["ESCROW_CONTRACT_ADDRESS"])
+        else:
+            self.ledger = LocalLedger(self.state_dir)
         self.executor = Executor(self.ledger, self.kill_switch)
         self.model = get_model(merged.get("MODEL_MODE", "mock"), env=merged)
 
