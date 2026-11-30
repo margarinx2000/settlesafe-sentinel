@@ -1,3 +1,144 @@
+# SettleSafe Sentinel — Concordium submission
+
+**Escrow for agent commerce on Concordium.** SettleSafe Sentinel sits
+between a buyer and a seller and replaces trust with mechanism: the
+buyer's payment is locked in an on-chain escrow contract, and the money
+can leave in exactly three ways — released to the seller after
+delivery, refunded to the buyer by a neutral arbiter after a dispute,
+or reclaimed by the buyer after a missed deadline. Every policy
+decision is hash-anchored on-chain, so the agent's conduct is
+replayable by anyone.
+
+This repository is the Concordium (Encode) submission. The full entry
+documents live in [`concordium/submission/`](concordium/submission/);
+the original Agentware 2026 README is preserved in full at the bottom
+of this file.
+
+## Identity first (CIS-8004)
+
+On Concordium an agent identity is not a claim on a website — it is a
+registry entry bound to an identity-backed account. The Sentinel is a
+**registered agent in the CIS-8004 Agent Registry** (testnet contract
+index 12802): **agentId 1575**.
+
+- **Agent Card v3**, hosted byte-exact at
+  https://margarinx2000.github.io/settlesafe-sentinel/agent-card.json
+  (SHA-256
+  `5d1f5ad430809f0ab91df61edfe605529327b256dc1cd7ad39d256b99a468298`)
+  and bound on-chain with `setAgentURI`.
+- Independent verification: `verify_agent_card` → **match: true**;
+  the registry badge check returns **`badge_valid: true`** (13/13
+  checks, zero issues) —
+  https://agent-registry-mcp.concordium.com/v1/check-badge/3MCdY7giMDgcEgYwoVrcvHk1EuMpKgAreMsKiy7cLJFRfhcn44?network=testnet
+- Both counterparties' CIS-8004 agent ids are stored on every escrow
+  job and bound into the `JobCreated` event, so every settlement names
+  the registered agents — and, through the registry, the
+  identity-backed owner accounts — responsible for it.
+
+Escrow answers "what happens to the money"; CIS-8004 answers "who
+answers for the agent".
+
+## The escrow contract
+
+- **Escrow:** `settlesafe_escrow`, contract **index 13189, subindex 0**
+  (Rust, cargo-concordium) — state machine Created → Funded →
+  Delivered → Released / Refunded / Cancelled / Disputed, with pay,
+  deliver and review deadlines.
+- **Settlement asset:** SSDT, a CIS-2 token at contract **index
+  13184**. Funding arrives only through the escrow's CIS-2
+  `onReceivingCIS2` hook, which validates the token contract, the
+  funder, the token id, the exact amount and the pay deadline.
+- **Bounded arbiter:** every job names a per-job neutral arbiter who
+  can do exactly two things — pay the seller or refund the buyer.
+  Nobody, including the operator, can redirect escrowed funds anywhere
+  else.
+- **Audit trail:** an operator-only `audit` entrypoint anchors the
+  SHA-256 hash of each off-chain policy decision to the job, readable
+  back through `auditTrail`.
+- **28 unit tests, all passing**, covering the full state machine and
+  every rejection path.
+
+## Proof — all three payout paths, live on testnet
+
+Every hash below is searchable at https://testnet.ccdscan.io
+(paste the hash into the search box).
+
+| Path | Final transaction | Result |
+|---|---|---|
+| Release (happy path) | `79a1f3a8cc2ec5cd3ff6b3953f83b76bd9dbf877c8c2490c3913a34cd17d6c6d` | Seller balance **2,000 → 3,000 SSDT**; escrow back to 0; job status `Released` |
+| Dispute → arbiter refunds buyer | `8e09b0382f9e188a83a4fb38e5b1dfdcf3f5997ccded156e37d0333ce702e53b` | Buyer balance **96,000 → 97,000 SSDT**; job status `Refunded` |
+| Timeout refund | `24cba7ecc69595e23d2bb6e0acfb72e2c6c6437ae4c85f6a36dc14dbffd8a546` | Seller never delivered; after the deadline the buyer was refunded in full; job status `Refunded` |
+
+**An honest engineering note.** Our first deployed instance (index
+13183) failed every payout in live testing: a defensive check in the
+payout path misread the result of a successful CIS-2 transfer — a bug
+the unit tests could not catch because they never executed a real
+cross-contract transfer. We isolated it with throwaway probe
+contracts, fixed it the way the official CIS-2 examples do, redeployed
+as index 13189, and re-ran the complete proof suite above against the
+new instance. The failed instance and its transactions remain on
+testnet as part of the public record.
+
+## Concordium components used
+
+- **CIS-8004 Agent Registry** (testnet 12802) — agentId 1575, Agent
+  Card v3 hash-bound on-chain, `badge_valid: true`.
+- **CIS-2** — the escrow funding hook and payouts, and the SSDT
+  settlement token (index 13184).
+- **On-chain audit anchor** — the escrow's `audit` / `auditTrail`
+  entrypoints.
+- **Sponsored transactions** — sponsor co-signed funding proven on
+  testnet (the buyer paid **0.000000 CCD** in fees).
+- **@concordium/web-sdk + concordium-client** — identity, account and
+  deployment tooling; testnet identity issued through the testnet
+  identity provider.
+
+## In progress — stated honestly
+
+- **CIS-8 External Key Registry link — in progress.** Binding the
+  agent's Ethereum key to its Concordium account (testnet registry
+  index 12801) requires a personal signature from the key holder; that
+  step is deliberately left to the key holder and is not claimed here
+  until it is done.
+- **x402 — client implemented, server in progress.** The x402 client
+  for Concordium-scheme payments is implemented and type-checked; the
+  Sentinel HTTP server that answers 402 and verifies settlement lands
+  with the agent runtime and is not claimed as live yet.
+
+## Roadmap: the agent reputation passport
+
+Escrow history — jobs completed, disputes raised and how they were
+resolved, deadlines met, audit anchors present — is reputation an
+agent cannot fake, because every point of it cost locked funds and a
+finished job. The next product layer computes a **verifiable on-chain
+reputation score** from that record and publishes it as a signed,
+hash-anchored summary bound to the agent's CIS-8004 agentId, carried
+in the Agent Card. See
+[`concordium/submission/path-to-mainnet.md`](concordium/submission/path-to-mainnet.md)
+for the full path.
+
+## Submission documents
+
+- [Project description](concordium/submission/project-description.md)
+- [Path to mainnet](concordium/submission/path-to-mainnet.md)
+- [Slide outline](concordium/submission/slide-outline.md) ·
+  [Slide deck (HTML)](concordium/submission/slides.html)
+- [Demo script](concordium/submission/demo-script.md)
+- [Submission checklist](concordium/submission/submission-checklist.md)
+
+Code: [`concordium/contract/`](concordium/contract/) (escrow) ·
+[`concordium/token-contract/`](concordium/token-contract/) (SSDT
+token) · [`concordium/agent-modules/`](concordium/agent-modules/)
+(agent layer) · [`concordium/agent-card/`](concordium/agent-card/)
+(Agent Card)
+
+---
+
+## Agentware 2026 entry — original README
+
+_The material below is the original README of the Agentware 2026
+entry, preserved intact._
+
 # SettleSafe Sentinel
 
 An escrow-release agent that watches a funded testnet escrow, verifies the
