@@ -49,12 +49,12 @@ and SettleSafe Sentinel is built on exactly that:
 
 - The Sentinel itself is a **registered agent in the CIS-8004 Agent
   Registry** (testnet contract index 12802): **agentId 1575**.
-- Its **Agent Card (v3)** is hosted byte-exact at
+- Its **Agent Card (v4)** is hosted byte-exact at
   https://margarinx2000.github.io/settlesafe-sentinel/agent-card.json
-  (SHA-256 `5d1f5ad430809f0ab91df61edfe605529327b256dc1cd7ad39d256b99a468298`)
+  (SHA-256 `919cca5c0baf0106132ac7366e848fc6298d58c2e4cd39e200a49a6e6d23109d`)
   and bound on-chain with `setAgentURI`. Independent verification:
   `verify_agent_card` → **match: true**, and the registry's badge
-  check returns **`badge_valid: true`** (13/13 checks, zero issues) —
+  check returns **`badge_valid: true`** (14/14 checks, zero issues) —
   https://agent-registry-mcp.concordium.com/v1/check-badge/3MCdY7giMDgcEgYwoVrcvHk1EuMpKgAreMsKiy7cLJFRfhcn44?network=testnet
 - Both counterparties' CIS-8004 agent ids are stored on every escrow
   job and bound into the `JobCreated` event, so every transaction the
@@ -62,8 +62,8 @@ and SettleSafe Sentinel is built on exactly that:
   registry, the identity-backed owner accounts — responsible for it.
 - The registration transaction is
   `8bb32929cdba6049859627492f38b2afb477ea148b65ecc90a947c581b3c2767`;
-  the final Agent Card rebind is
-  `609cff6d08b68494a04667241155d410cda532e6e8bbdc8db62e908a8c059c2c`.
+  the final Agent Card rebind (v4) is
+  `19b72e443335ed3334306d3520c80baf3580bb57bd566f36ab4276ce7f61b8e3`.
 
 This is the Concordium difference the product is built around: an
 agent is not an anonymous script but an entry in a public registry,
@@ -110,6 +110,47 @@ after the delivery deadline, `refundAfterDeadline`
 `24cba7ecc69595e23d2bb6e0acfb72e2c6c6437ae4c85f6a36dc14dbffd8a546`.
 Result: buyer refunded in full, job status `Refunded`.
 
+**Path 4 — the whole hire flow, driven by the Sentinel server
+(job 4).** The Sentinel's own HTTP server
+(`concordium/agent-modules/server.ts` in the repo) runs the complete
+hire flow, exercised end-to-end on testnet:
+
+- **Registry gate first.** Before anything else, the server checks
+  both counterparties' CIS-8004 agent ids against the registry
+  (existence, bound metadata hash, and — where a card is published —
+  recomputation of the hosted card's SHA-256). A hire naming an
+  unregistered seller agent (id 999999) was refused with HTTP 403
+  `COUNTERPARTY_UNVERIFIED`, **before any payment was demanded and
+  before any escrow call**; no job was created. The refusal is
+  recorded in the server's hash-chained decision log (entry hash
+  `bdbee464c43e55e67af63554fc6d136aa6c629bd065e3fa1b46d547ea12c3b78`).
+  One honest limit: the refusal is *not* anchored on-chain, because
+  the escrow's `audit` entrypoint anchors decisions only for existing
+  jobs, and a refused hire creates none. Job-related decisions *are*
+  anchored — see the creation anchor below.
+- **x402 payment.** A gate-passing but unpaid request is answered
+  HTTP 402 with Concordium `exact`-scheme requirements. The buyer
+  paid the 0.1 CCD service fee, settled on-chain (tx
+  `85253b517549cf30c02371f069d74e3aeb3c2546faa932a17b8126c61fd87e89`)
+  *before* any job existed.
+- **Job 4, created by the server alone:** create
+  `376c7fc99250b6b76c0112ab9289e2e3e7e765099016cfa32a2abfbeef3b420f`
+  → fund via the CIS-2 hook
+  `3e3c46d770c5476e5ac1934580dcbb0d85c1bf5719e9a316c28a7edc15b4819a`
+  → the creation decision anchored on-chain (tx
+  `ed45e3d5a8d2a0844b034725711c7908d131eb0bf8d66a72c0adfd4d3fad17b3`)
+  → deliver
+  `c40308dc4aa14aa464b921c6ea9c8d76c6f98eef983e88306174af9ae0425f28`
+  → release
+  `790ef810ceb8b865ba3572ea4a5564ab06f4b5fa687aed5e6380fdde751b9d29`.
+  Result: seller balance **3,000 → 4,000 SSDT**, job status
+  `Released`.
+
+The server binds localhost (127.0.0.1, port 4021) and its x402
+facilitator runs in-process, sponsored by the operator account. It
+is a local testnet runtime — exactly as the Agent Card describes
+it — not a public hosted API.
+
 Also demonstrated on testnet: sponsored funding, where a sponsor
 co-signs the buyer's funding transaction so the buyer pays **0.000000
 CCD** in fees (funding tx
@@ -136,7 +177,7 @@ testnet as part of the public record.
 ## Concordium components used
 
 - **CIS-8004 Agent Registry** (testnet 12802) — Sentinel registered as
-  agentId 1575; Agent Card v3 hosted and hash-bound on-chain;
+  agentId 1575; Agent Card v4 hosted and hash-bound on-chain;
   `badge_valid: true`.
 - **CIS-2** — the escrow contract's funding hook and payouts, and the
   SSDT settlement token (index 13184).
@@ -148,19 +189,25 @@ testnet as part of the public record.
 - **@concordium/web-sdk + concordium-client** — identity, account and
   deployment tooling; testnet identity issued through the testnet
   identity provider.
-- **CIS-8 External Key Registry — in progress.** Binding the agent's
-  Ethereum key to its Concordium account (testnet registry index
-  12801) requires a personal signature from the key holder; that step
-  is deliberately left to the key holder and is not claimed here until
-  it is done.
-- **x402 — client implemented, server in progress.** The x402 client
-  for Concordium-scheme payments (`@x402/concordium`) is implemented
-  and type-checked; the Sentinel HTTP server that answers 402 and
-  verifies settlement lands with the agent runtime and is not claimed
-  as live yet. Likewise, the agent-runtime registry gate (refusing
-  unregistered counterparties before any transaction) is implemented
-  in the agent layer's design and modules; the contract-level
-  rejection paths it relies on are covered by the 28 tests above.
+- **x402 — server implemented and proven on testnet.** The Sentinel
+  HTTP server (`concordium/agent-modules/`, on `@x402/concordium`)
+  answers HTTP 402 with `exact`-scheme requirements, settles the
+  service fee on-chain through an in-process, operator-sponsored
+  facilitator, and creates the escrow job only after settlement —
+  proven end-to-end by job 4 (Path 4 above). The server binds
+  localhost; it is a testnet runtime, not a public hosted API.
+- **Agent-runtime registry gate — proven.** Before any payment is
+  demanded, the server verifies both counterparties against the
+  CIS-8004 registry and refuses unverified agents with HTTP 403 —
+  proven against an unregistered agent id (Path 4 above). Refusals
+  are recorded in the server's hash-chained decision log; they are
+  not anchored on-chain, because the escrow's `audit` entrypoint
+  anchors decisions only for existing jobs.
+- **CIS-8 External Key Registry — in progress (the only integration
+  still open).** Binding the agent's Ethereum key to its Concordium
+  account (testnet registry index 12801) requires a personal
+  signature from the key holder; that step is deliberately left to
+  the key holder and is not claimed here until it is done.
 
 ## Why Concordium
 

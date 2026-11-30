@@ -3,7 +3,9 @@
 What runs on testnet today is the complete product loop: a registered
 agent (CIS-8004 agentId 1575, `badge_valid: true`), an escrow contract
 (index 13189) with all three payout paths proven on-chain, sponsored
-funding, and on-chain audit anchors. Moving to mainnet changes the
+funding, on-chain audit anchors, and the Sentinel server driving the
+full hire flow — CIS-8004 registry gate, x402 fee settlement, escrow
+job creation through release — end-to-end. Moving to mainnet changes the
 assets and the identity assurance level — not the architecture. The
 steps, in order:
 
@@ -48,17 +50,21 @@ proven on testnet.
 ## 3. Real settlement asset
 
 The test token (SSDT) is replaced by a real PLT stablecoin as the
-escrowed asset, and x402 service fees settle in CCD/PLT on mainnet
-(the x402 client is implemented; the server completes with the agent
-runtime). Sponsored transactions stay on: a buyer agent's first trade
+escrowed asset, and x402 service fees settle in CCD/PLT on mainnet.
+The x402 server is implemented and proven on testnet — job 4's
+0.1 CCD fee settled on-chain before the job was created — so the
+mainnet step is production hosting of that same server, not new
+protocol work. Sponsored transactions stay on: a buyer agent's first trade
 should not require it to pre-fund gas, and on mainnet that is a
 product feature, not a demo trick — it was already proven on testnet
 with the buyer paying 0.000000 CCD in fees.
 
 ## 4. From demo roles to a marketplace-facing API
 
-The hackathon build runs buyer/seller/arbiter as demo roles.
-Production adds: an arbiter roster (independent identity-backed
+The hackathon build runs buyer/seller/arbiter as demo roles, and the
+Sentinel server binds localhost with an in-process facilitator.
+Production adds: public hosting of that server with TLS and caller
+authentication, an arbiter roster (independent identity-backed
 accounts, bonded where the market requires it), per-counterparty risk
 limits fed by registry and escrow history, and the audit trail
 packaged as the compliance artefact — the record a business needs
