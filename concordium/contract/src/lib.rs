@@ -815,12 +815,13 @@ fn execute_payout(
         to: Receiver::Account(payout.to),
         data: AdditionalData::empty(),
     };
-    let state_modified = client
+    // The returned `state_modified` flag is NOT a success signal: the node
+    // reports `false` for this token's successful transfers (proven in
+    // BUILD-LOG §6.5), so gating on it rejects every payout. `Ok(_)` from
+    // the transfer is success — the pattern the official CIS-2 examples use.
+    client
         .transfer::<State, TokenIdU64, TokenAmountU256, Cis2Error<()>>(host, transfer)
         .map_err(|_| Error::TransferFailed)?;
-    if !state_modified {
-        return Err(Error::TransferFailed.into());
-    }
     Ok(())
 }
 
