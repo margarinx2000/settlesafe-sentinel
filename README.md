@@ -21,13 +21,13 @@ registry entry bound to an identity-backed account. The Sentinel is a
 **registered agent in the CIS-8004 Agent Registry** (testnet contract
 index 12802): **agentId 1575**.
 
-- **Agent Card v3**, hosted byte-exact at
+- **Agent Card v4**, hosted byte-exact at
   https://margarinx2000.github.io/settlesafe-sentinel/agent-card.json
   (SHA-256
-  `5d1f5ad430809f0ab91df61edfe605529327b256dc1cd7ad39d256b99a468298`)
+  `919cca5c0baf0106132ac7366e848fc6298d58c2e4cd39e200a49a6e6d23109d`)
   and bound on-chain with `setAgentURI`.
 - Independent verification: `verify_agent_card` → **match: true**;
-  the registry badge check returns **`badge_valid: true`** (13/13
+  the registry badge check returns **`badge_valid: true`** (14/14
   checks, zero issues) —
   https://agent-registry-mcp.concordium.com/v1/check-badge/3MCdY7giMDgcEgYwoVrcvHk1EuMpKgAreMsKiy7cLJFRfhcn44?network=testnet
 - Both counterparties' CIS-8004 agent ids are stored on every escrow
@@ -82,28 +82,38 @@ testnet as part of the public record.
 ## Concordium components used
 
 - **CIS-8004 Agent Registry** (testnet 12802) — agentId 1575, Agent
-  Card v3 hash-bound on-chain, `badge_valid: true`.
+  Card v4 hash-bound on-chain, `badge_valid: true`.
 - **CIS-2** — the escrow funding hook and payouts, and the SSDT
   settlement token (index 13184).
 - **On-chain audit anchor** — the escrow's `audit` / `auditTrail`
   entrypoints.
 - **Sponsored transactions** — sponsor co-signed funding proven on
   testnet (the buyer paid **0.000000 CCD** in fees).
+- **x402 + the Sentinel server** — the agent runtime
+  (`concordium/agent-modules/server.ts`) runs the full hire flow and
+  is proven on testnet: it checks both counterparties against the
+  CIS-8004 registry first — an unregistered counterparty is refused
+  with HTTP 403 `COUNTERPARTY_UNVERIFIED` before any payment is
+  demanded (the refusal lives in the server's hash-chained decision
+  log; it is not anchored on-chain, because the escrow `audit`
+  entrypoint anchors decisions only for existing jobs). It then
+  answers HTTP 402, settles the 0.1 CCD service fee on-chain, and
+  only then creates the escrow job: job 4 ran the full flow to
+  `Released` (fee settlement tx `85253b51…e89`, release tx
+  `790ef810…9d29`, seller 3,000 → 4,000 SSDT). The server binds
+  localhost (127.0.0.1:4021) with an in-process, operator-sponsored
+  facilitator — a local testnet runtime, not a public hosted API.
 - **@concordium/web-sdk + concordium-client** — identity, account and
   deployment tooling; testnet identity issued through the testnet
   identity provider.
 
 ## In progress — stated honestly
 
-- **CIS-8 External Key Registry link — in progress.** Binding the
-  agent's Ethereum key to its Concordium account (testnet registry
-  index 12801) requires a personal signature from the key holder; that
-  step is deliberately left to the key holder and is not claimed here
-  until it is done.
-- **x402 — client implemented, server in progress.** The x402 client
-  for Concordium-scheme payments is implemented and type-checked; the
-  Sentinel HTTP server that answers 402 and verifies settlement lands
-  with the agent runtime and is not claimed as live yet.
+- **CIS-8 External Key Registry link — in progress (the only open
+  integration).** Binding the agent's Ethereum key to its Concordium
+  account (testnet registry index 12801) requires a personal
+  signature from the key holder; that step is deliberately left to
+  the key holder and is not claimed here until it is done.
 
 ## Roadmap: the agent reputation passport
 
