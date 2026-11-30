@@ -1,0 +1,14 @@
+[package]
+name = "settlesafe-token"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+concordium-std = { version = "11", default-features = false, features = ["bump_alloc"] }
+concordium-cis2 = { version = "7", features = ["u256_amount"] }
+
+[profile.release]
+opt-level = "s"

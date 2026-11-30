@@ -1,0 +1,1 @@
+{"job_id":0,"seq":0,"decision":"DELIVERY_APPROVED","agent_id":1575,"evidence":"seller marked delivered on-chain; deliver tx finalized; job terms (1000 SSDT, token 13184,0) match the created job","policy":"release on buyer confirmation or after the 600s review window"}
