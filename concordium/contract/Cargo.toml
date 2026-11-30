@@ -1,0 +1,19 @@
+[package]
+name = "settlesafe-escrow"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+concordium-std = { version = "11", default-features = false, features = ["bump_alloc"] }
+concordium-cis2 = { version = "7", features = ["u256_amount"] }
+# Used by the unit tests to construct CIS-2 U256 amounts. It is a normal
+# dependency (not a dev-dependency) because `cargo concordium test` builds
+# the test module into the Wasm module, where dev-dependencies are not
+# linked.
+primitive-types = { version = "0.11", default-features = false }
+
+[profile.release]
+opt-level = "s"

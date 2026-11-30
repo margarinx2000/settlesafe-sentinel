@@ -1,0 +1,1 @@
+{"description":"SettleSafe Sentinel agent modules: CIS-8004 registry, x402 paid escrow client, hash-chained audit log. Dependencies resolve from ../agent/node_modules (symlinked) where @concordium/web-sdk 12.1.0, @x402/concordium 2.32.0 and @x402/fetch 2.32.0 are installed.","name":"settlesafe-sentinel-modules","private":true,"type":"module","version":"0.1.0"}
