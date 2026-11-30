@@ -113,10 +113,10 @@ Result: buyer refunded in full, job status `Refunded`.
 Also demonstrated on testnet: sponsored funding, where a sponsor
 co-signs the buyer's funding transaction so the buyer pays **0.000000
 CCD** in fees (funding tx
-`a2b625fdb8b6c5b0384931434173b9db983aa3e832b13e0a4ba3b4b5f3f5aaf8`), and
+`a2b625fdb8b6c5b0384931434173b9db983aa3e832b13e0a4ba3b4b5f3f5aaf8`, on the first instance, 13183), and
 on-chain audit anchoring (decision hashes anchored and read back via
 `auditTrail`, e.g. tx
-`e9b9a39e046614cef5a3f3cd3db0882f8d7a6b876ce1f3bfffa2a77c5f874d0e`).
+`e9b9a39e046614cef5a3f3cd3db0882f8d7a6b876ce1f3bfffa2a77c5f874d0e`, on the first instance, 13183).
 
 The contract ships with **28 unit tests, all passing**, covering the
 full state machine and every rejection path (wrong token, wrong

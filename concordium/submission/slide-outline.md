@@ -44,7 +44,7 @@ re-run. Visual: CCDScan trail of the three jobs.
 **Slide 5 — The next layer: the agent reputation passport.**
 Title: "Escrow history is reputation you can't fake."
 Every completed job, dispute and audit anchor is already on-chain,
-bound to CIS-8004 ids · the passport computes a verifiable score from
+bound to CIS-8004 ids · the passport will compute a verifiable score from
 that record: completion rate · settled volume · dispute outcomes ·
 timeliness · audit completeness · consumers: buyer agents choosing
 sellers, marketplaces vetting listings, risk limits, underwriters ·

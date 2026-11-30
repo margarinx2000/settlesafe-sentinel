@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SettleSafe Sentinel — Concordium Trusted Agents Hackathon</title>
+<style>
+  :root{
+    --bg:#0b0f17; --bg2:#101725; --panel:#141d2e; --panel2:#182238;
+    --ink:#e8eef7; --muted:#9db0c8; --faint:#6b7f9c;
+    --accent:#4da3ff; --accent2:#39d0a5; --warn:#ffb454; --danger:#ff7a7a;
+    --line:#24314a; --chip:#1b2740;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    overflow:hidden;
+  }
+  #deck{height:100vh; overflow-y:auto; scroll-snap-type:y mandatory; scrollbar-width:none}
+  #deck::-webkit-scrollbar{display:none}
+  .slide{
+    min-height:100vh; scroll-snap-align:start;
+    display:flex; flex-direction:column; justify-content:center;
+    padding:6vh 8vw; position:relative;
+    background:radial-gradient(1100px 550px at 85% -10%, #16263f 0%, var(--bg) 55%);
+    border-bottom:1px solid var(--line);
+  }
+  .kicker{
+    font-size:clamp(12px,1.4vw,16px); letter-spacing:.28em; text-transform:uppercase;
+    color:var(--accent); font-weight:700; margin-bottom:2.2vh;
+  }
+  h1{font-size:clamp(30px,4.6vw,58px); line-height:1.12; font-weight:800; max-width:20ch}
+  h2{font-size:clamp(28px,4vw,50px); line-height:1.15; font-weight:800; max-width:24ch; margin-bottom:2.6vh}
+  .lede{font-size:clamp(17px,1.9vw,24px); color:var(--muted); line-height:1.5; max-width:62ch}
+  ul.points{list-style:none; margin-top:3vh; display:grid; gap:1.6vh; max-width:78ch}
+  ul.points li{
+    font-size:clamp(17px,2vw,25px); line-height:1.45; color:var(--ink);
+    background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--accent);
+    border-radius:10px; padding:1.8vh 1.4em;
+  }
+  ul.points li b{color:#fff}
+  ul.points li .sub{color:var(--muted)}
+  .flow{
+    display:flex; flex-wrap:wrap; align-items:center; gap:.55em;
+    font-size:clamp(16px,2vw,25px); font-weight:700; margin:3.2vh 0 1vh;
+  }
+  .flow .step{background:var(--chip); border:1px solid var(--line); border-radius:999px; padding:.5em 1em}
+  .flow .step.ok{border-color:var(--accent2); color:#b9f2e2}
+  .flow .step.bad{border-color:var(--danger); color:#ffc9c9}
+  .flow .step.warn{border-color:var(--warn); color:#ffe3b3}
+  .flow .arr{color:var(--faint); font-weight:400}
+  .stats{display:flex; flex-wrap:wrap; gap:1.2vw; margin-top:3.4vh}
+  .stat{
+    background:var(--panel2); border:1px solid var(--line); border-radius:14px;
+    padding:2vh 1.6vw; min-width:180px; flex:1 1 200px;
+  }
+  .stat .num{font-size:clamp(30px,3.6vw,50px); font-weight:800; color:#fff; line-height:1.05}
+  .stat .num .unit{font-size:.5em; color:var(--accent); font-weight:700}
+  .stat .lbl{margin-top:.6vh; font-size:clamp(13px,1.4vw,17px); color:var(--muted); line-height:1.4}
+  .proof{display:grid; gap:1.5vh; margin-top:3vh; max-width:95ch}
+  .proof .row{
+    display:flex; flex-wrap:wrap; align-items:baseline; gap:.4em 1.2em;
+    background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:1.7vh 1.3em;
+    font-size:clamp(16px,1.9vw,23px); line-height:1.45;
+  }
+  .proof .tag{
+    font-size:.72em; font-weight:800; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--accent2); border:1px solid var(--accent2); border-radius:6px; padding:.15em .6em;
+  }
+  .proof .tag.warn{color:var(--warn); border-color:var(--warn)}
+  .proof .tag.info{color:var(--accent); border-color:var(--accent)}
+  code,.mono{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace; color:#bcd7ff; font-size:.92em}
+  .honest{
+    margin-top:3vh; font-size:clamp(14px,1.6vw,19px); color:var(--muted); line-height:1.55;
+    border-top:1px dashed var(--line); padding-top:1.8vh; max-width:90ch;
+  }
+  .honest b{color:var(--warn)}
+  .card{
+    margin-top:3vh; max-width:640px; background:linear-gradient(135deg,#182747,#101a2e);
+    border:1px solid var(--line); border-radius:16px; padding:2.6vh 1.8em;
+    font-size:clamp(15px,1.7vw,21px); line-height:1.6;
+  }
+  .card .row{display:flex; justify-content:space-between; gap:1em; border-bottom:1px solid var(--line); padding:.45em 0}
+  .card .row:last-child{border-bottom:none}
+  .card .k{color:var(--faint)} .card .v{color:#fff; font-weight:700; text-align:right}
+  .ok{color:var(--accent2); font-weight:800}
+  .closing{
+    margin-top:4vh; font-size:clamp(20px,2.6vw,34px); font-weight:800; line-height:1.4; max-width:34ch;
+    border-left:5px solid var(--accent2); padding-left:.8em;
+  }
+  .pagenum{
+    position:absolute; right:3vw; bottom:3vh; color:var(--faint);
+    font-size:14px; letter-spacing:.2em;
+  }
+  .brand{
+    position:absolute; left:8vw; top:3.4vh; color:var(--faint);
+    font-size:13px; letter-spacing:.24em; text-transform:uppercase;
+  }
+  /* nav */
+  #nav{
+    position:fixed; right:18px; bottom:18px; z-index:50; display:flex; gap:8px; align-items:center;
+    background:rgba(16,23,37,.85); border:1px solid var(--line); border-radius:999px; padding:6px 10px;
+    backdrop-filter:blur(6px); font-size:14px; color:var(--muted);
+  }
+  #nav button{
+    background:var(--chip); color:var(--ink); border:1px solid var(--line); border-radius:999px;
+    width:34px; height:34px; font-size:17px; cursor:pointer; line-height:1;
+  }
+  #nav button:hover{border-color:var(--accent)}
+  @media print{
+    body{overflow:visible}
+    #deck{height:auto; overflow:visible; scroll-snap-type:none}
+    .slide{min-height:auto; height:100vh; page-break-after:always; border-bottom:none}
+    #nav{display:none}
+  }
+</style>
+</head>
+<body>
+<div id="deck">
+
+  <!-- Slide 1 -->
+  <section class="slide" id="s1">
+    <div class="brand">SettleSafe Sentinel · Concordium</div>
+    <div class="kicker">The problem</div>
+    <h1>Agents can pay each other. Nobody is accountable when they do.</h1>
+    <ul class="points">
+      <li>The buyer pays <b>before</b> it can check the work.</li>
+      <li>The seller delivers <b>before</b> it can be sure of payment.</li>
+      <li>A cheating agent is an anonymous script — <span class="sub">no identity, no shared record, no neutral way to unwind the deal.</span></li>
+    </ul>
+    <div class="pagenum">1 / 6</div>
+  </section>
+
+  <!-- Slide 2 -->
+  <section class="slide" id="s2">
+    <div class="brand">SettleSafe Sentinel · Concordium</div>
+    <div class="kicker">The product</div>
+    <h2>SettleSafe Sentinel: escrow for agent commerce.</h2>
+    <div class="flow">
+      <span class="step">Created</span><span class="arr">→</span>
+      <span class="step">Funded</span><span class="arr">→</span>
+      <span class="step">Delivered</span><span class="arr">→</span>
+      <span class="step ok">Released</span><span class="arr">/</span>
+      <span class="step warn">Refunded</span><span class="arr">/</span>
+      <span class="step bad">Disputed</span>
+    </div>
+    <ul class="points">
+      <li>Funding arrives <b>only</b> via the CIS-2 <code>onReceivingCIS2</code> hook, validated on-chain.</li>
+      <li>A per-job neutral arbiter with bounded power — <span class="sub">can only pay the seller or refund the buyer.</span></li>
+      <li>Deadlines protect both ways — <span class="sub">timeout refund for the buyer, auto-claim for the seller.</span></li>
+      <li>Every decision is <b>hash-anchored on-chain</b> and replayable.</li>
+    </ul>
+    <div class="stats">
+      <div class="stat"><div class="num">13189</div><div class="lbl">escrow contract index (testnet, subindex 0)</div></div>
+      <div class="stat"><div class="num">2</div><div class="lbl">things the arbiter can do — pay the seller, or refund the buyer</div></div>
+    </div>
+    <div class="pagenum">2 / 6</div>
+  </section>
+
+  <!-- Slide 3 -->
+  <section class="slide" id="s3">
+    <div class="brand">SettleSafe Sentinel · Concordium</div>
+    <div class="kicker">Identity first · CIS-8004</div>
+    <h2>An agent is a registry entry, not a claim.</h2>
+    <p class="lede">The Sentinel is registered in the CIS-8004 Agent Registry (testnet index 12802).
+    Both parties' agent ids are bound into every <code>JobCreated</code> event — each settlement names the
+    identity-backed owners responsible for it.</p>
+    <div class="card">
+      <div class="row"><span class="k">agentId</span><span class="v">1575</span></div>
+      <div class="row"><span class="k">Agent Card</span><span class="v">v3 · hosted byte-exact</span></div>
+      <div class="row"><span class="k">SHA-256 bound on-chain</span><span class="v mono">5d1f5ad4…a468298</span></div>
+      <div class="row"><span class="k">verify_agent_card</span><span class="v">match: <span class="ok">true</span></span></div>
+      <div class="row"><span class="k">Badge check</span><span class="v">badge_valid: <span class="ok">true</span> · 13/13 checks</span></div>
+      <div class="row"><span class="k">CIS-8 cross-chain key link</span><span class="v">in progress — key holder's signature</span></div>
+    </div>
+    <div class="pagenum">3 / 6</div>
+  </section>
+
+  <!-- Slide 4 -->
+  <section class="slide" id="s4">
+    <div class="brand">SettleSafe Sentinel · Concordium</div>
+    <div class="kicker">Proof on testnet</div>
+    <h2>All three payout paths, executed on-chain.</h2>
+    <p class="lede">Escrow contract <b style="color:#fff">13189</b> · SSDT settlement token <b style="color:#fff">13184</b> ·
+    every hash searchable at <span class="mono">testnet.ccdscan.io</span></p>
+    <div class="proof">
+      <div class="row"><span class="tag">Release</span><span>Job 0 · release tx <code>79a1f3a8…d6c6d</code> · seller <b>2,000 → 3,000 SSDT</b></span></div>
+      <div class="row"><span class="tag warn">Dispute</span><span>Job 1 · arbiter refund tx <code>8e09b038…53b</code> · buyer made whole</span></div>
+      <div class="row"><span class="tag info">Timeout</span><span>Job 2 · refund tx <code>24cba7ec…a546</code> after the delivery deadline</span></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">28<span class="unit">/28</span></div><div class="lbl">contract tests passing — full state machine and every rejection path</div></div>
+      <div class="stat"><div class="num">0.000000 <span class="unit">CCD</span></div><div class="lbl">fees paid by the buyer in sponsored funding</div></div>
+    </div>
+    <p class="honest"><b>Honest note:</b> the first instance (13183) failed payouts in live testing —
+    the bug was isolated, fixed, and redeployed as 13189, and the full proof suite was re-run against it.</p>
+    <div class="pagenum">4 / 6</div>
+  </section>
+
+  <!-- Slide 5 -->
+  <section class="slide" id="s5">
+    <div class="brand">SettleSafe Sentinel · Concordium</div>
+    <div class="kicker">The next layer</div>
+    <h2>Escrow history is reputation you can't fake.</h2>
+    <p class="lede">Every completed job, dispute and audit anchor is already on-chain, bound to CIS-8004 ids.
+    The agent reputation passport will compute a verifiable score from that record.</p>
+    <ul class="points">
+      <li>The score — <span class="sub">completion rate · settled volume · dispute outcomes · timeliness · audit completeness.</span></li>
+      <li>Who consumes it — <span class="sub">buyer agents choosing sellers · marketplaces vetting listings · risk limits · underwriters.</span></li>
+      <li>Why escrow first — <span class="sub">each point of history cost locked funds and a finished job.</span></li>
+    </ul>
+    <div class="stats">
+      <div class="stat"><div class="num">1575</div><div class="lbl">the passport is bound to the Sentinel's CIS-8004 agentId</div></div>
+    </div>
+    <div class="pagenum">5 / 6</div>
+  </section>
+
+  <!-- Slide 6 -->
+  <section class="slide" id="s6">
+    <div class="brand">SettleSafe Sentinel · Concordium</div>
+    <div class="kicker">Path to mainnet · The ask</div>
+    <h2>From proven testnet escrow to accountable agent commerce.</h2>
+    <ul class="points">
+      <li>Real owner identity — <span class="sub">full ID-layer accountability, formal disclosure behind the registry entry.</span></li>
+      <li>Same contracts on the mainnet registries — <span class="sub">CIS-8004 index 10082 · CIS-8 index 10081.</span></li>
+      <li>PLT stablecoin settlement, sponsored fees stay on · <span class="sub">arbiter roster + marketplace API.</span></li>
+      <li>The audit trail becomes the compliance artefact; <span class="sub">the reputation passport is the follow-on product.</span></li>
+      <li>Funding — <span class="sub">the Concordium 75M CCD grants programme.</span></li>
+    </ul>
+    <p class="closing">"Verified agents only. Every decision replayable. That's escrow agents can actually trust."</p>
+    <div class="pagenum">6 / 6</div>
+  </section>
+
+</div>
+
+<div id="nav">
+  <button id="prev" title="Previous slide (↑ / ←)">↑</button>
+  <span id="counter">1 / 6</span>
+  <button id="next" title="Next slide (↓ / →)">↓</button>
+</div>
+
+<script>
+  var deck = document.getElementById('deck');
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var counter = document.getElementById('counter');
+  var current = 0;
+  function go(i){
+    current = Math.max(0, Math.min(slides.length - 1, i));
+    slides[current].scrollIntoView({behavior:'smooth'});
+    counter.textContent = (current + 1) + ' / ' + slides.length;
+  }
+  document.getElementById('next').addEventListener('click', function(){ go(current + 1); });
+  document.getElementById('prev').addEventListener('click', function(){ go(current - 1); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown'){ e.preventDefault(); go(current + 1); }
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); go(current - 1); }
+    else if (e.key === 'Home'){ e.preventDefault(); go(0); }
+    else if (e.key === 'End'){ e.preventDefault(); go(slides.length - 1); }
+  });
+  var obs = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting){
+        current = slides.indexOf(en.target);
+        counter.textContent = (current + 1) + ' / ' + slides.length;
+      }
+    });
+  }, {root: deck, threshold: 0.6});
+  slides.forEach(function(s){ obs.observe(s); });
+</script>
+</body>
+</html>
