@@ -77,7 +77,8 @@ they appear only in the closing caption, labelled in progress.
   → **refundAfterDeadline**
   `24cba7ecc69595e23d2bb6e0acfb72e2c6c6437ae4c85f6a36dc14dbffd8a546`.
   Then one audit-anchor transaction
-  (`e9b9a39e046614cef5a3f3cd3db0882f8d7a6b876ce1f3bfffa2a77c5f874d0e`)
+  (`e9b9a39e046614cef5a3f3cd3db0882f8d7a6b876ce1f3bfffa2a77c5f874d0e`,
+  on the first instance, 13183)
   and the test-suite result on screen: **28 passed, 0 failed**.
 - **Caption:** "And if the seller simply never delivers? After the
   deadline, anyone can trigger the refund — the buyer doesn't beg,
