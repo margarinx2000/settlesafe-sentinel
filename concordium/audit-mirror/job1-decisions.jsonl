@@ -1,0 +1,1 @@
+{"job_id":1,"seq":0,"decision":"EVIDENCE_REJECTED_DISPUTE_UPHELD","agent_id":1575,"evidence":"seller delivery evidence hash does not match the deliverable hash committed in the job terms; verdict REFUSE; funds stay escrowed pending arbiter resolution","policy":"arbiter resolves refund-to-buyer"}
