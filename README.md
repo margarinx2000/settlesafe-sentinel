@@ -27,8 +27,7 @@ index 12802): **agentId 1575**.
   `919cca5c0baf0106132ac7366e848fc6298d58c2e4cd39e200a49a6e6d23109d`)
   and bound on-chain with `setAgentURI`.
 - Independent verification: `verify_agent_card` → **match: true**;
-  the registry badge check returns **`badge_valid: true`** (14/14
-  checks, zero issues) —
+  the registry badge check returns **`badge_valid: true`** (zero issues) —
   https://agent-registry-mcp.concordium.com/v1/check-badge/3MCdY7giMDgcEgYwoVrcvHk1EuMpKgAreMsKiy7cLJFRfhcn44?network=testnet
 - Both counterparties' CIS-8004 agent ids are stored on every escrow
   job and bound into the `JobCreated` event, so every settlement names

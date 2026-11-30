@@ -24,7 +24,7 @@ Title: "An agent is a registry entry, not a claim."
 Sentinel registered in the CIS-8004 Agent Registry (testnet 12802) as
 **agentId 1575** · Agent Card v4 hosted byte-exact, SHA-256 bound
 on-chain · `verify_agent_card` → match: true ·
-**`badge_valid: true`** (14/14 checks) · both parties' agent ids bound
+**`badge_valid: true`** (zero issues) · both parties' agent ids bound
 into every `JobCreated` event — each settlement names the
 identity-backed owners responsible for it · CIS-8 cross-chain key
 link: in progress (key holder's signature). Visual: the hosted Agent
