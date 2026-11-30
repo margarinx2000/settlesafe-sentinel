@@ -52,7 +52,21 @@ export function createEscrowPaymentFetch(config: EscrowClientConfig): FetchWithP
     grpcUrl: config.grpcUrl,
     useTls: config.useTls,
   });
-  const client = new x402Client().register(CONCORDIUM_TESTNET_CAIP2, scheme);
+  // The x402 client's default spend controls only auto-approve assets in
+  // its built-in default table, which does not include native CCD — allow
+  // it explicitly, capped at 1 CCD per payment (service fees are small;
+  // the escrow principal moves separately as a token transfer).
+  const client = new x402Client()
+    .register(CONCORDIUM_TESTNET_CAIP2, scheme)
+    .setSpendControls({
+      allowedAssets: [
+        {
+          network: CONCORDIUM_TESTNET_CAIP2,
+          asset: 'CCD',
+          maxAmountPerPayment: '1000000',
+        },
+      ],
+    });
   return wrapFetchWithPayment(fetch, client);
 }
 

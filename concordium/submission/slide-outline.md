@@ -22,9 +22,9 @@ contract, index 13189.
 **Slide 3 — Identity first: CIS-8004.**
 Title: "An agent is a registry entry, not a claim."
 Sentinel registered in the CIS-8004 Agent Registry (testnet 12802) as
-**agentId 1575** · Agent Card v3 hosted byte-exact, SHA-256 bound
+**agentId 1575** · Agent Card v4 hosted byte-exact, SHA-256 bound
 on-chain · `verify_agent_card` → match: true ·
-**`badge_valid: true`** (13/13 checks) · both parties' agent ids bound
+**`badge_valid: true`** (14/14 checks) · both parties' agent ids bound
 into every `JobCreated` event — each settlement names the
 identity-backed owners responsible for it · CIS-8 cross-chain key
 link: in progress (key holder's signature). Visual: the hosted Agent
@@ -36,7 +36,12 @@ testnet.ccdscan.io. Release: job 0, release tx `79a1f3a8…d6c6d`,
 seller 2,000 → 3,000 SSDT · Dispute: job 1, arbiter refund tx
 `8e09b038…53b`, buyer made whole · Timeout refund: job 2, refund tx
 `24cba7ec…a546` after the delivery deadline · sponsored funding:
-buyer paid 0.000000 CCD in fees · **28/28 contract tests**. Footer,
+buyer paid 0.000000 CCD in fees · **28/28 contract tests** · the full
+hire flow through the Sentinel server (job 4): registry gate →
+x402 fee settled on-chain (0.1 CCD, tx `85253b51…e89`) → job created,
+funded and released (release tx `790ef810…9d29`), seller
+3,000 → 4,000 SSDT · an unregistered counterparty was refused with
+HTTP 403 before any payment was demanded. Footer,
 one honest line: first instance (13183) failed payouts in live
 testing — bug isolated, fixed, redeployed as 13189, full proof suite
 re-run. Visual: CCDScan trail of the three jobs.
