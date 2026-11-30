@@ -203,11 +203,19 @@ testnet as part of the public record.
   are recorded in the server's hash-chained decision log; they are
   not anchored on-chain, because the escrow's `audit` entrypoint
   anchors decisions only for existing jobs.
-- **CIS-8 External Key Registry — in progress (the only integration
-  still open).** Binding the agent's Ethereum key to its Concordium
-  account (testnet registry index 12801) requires a personal
-  signature from the key holder; that step is deliberately left to
-  the key holder and is not claimed here until it is done.
+- **CIS-8 External Key Registry — proven.** The agent's Ethereum
+  key is bound to its Concordium account in the testnet CIS-8
+  registry (index 12801). The key holder signed the canonical
+  binding statement with his Ethereum wallet (personal-sign); the
+  signature was verified locally by public-key recovery before
+  submission, and `registerExternalKey` finalized in tx
+  `4bdea516…ec49`. The agent record points at the key via
+  `setExternalReference` (tx `c2f7b6cd…88bc`); `owner_of_key`
+  returns the registration Active under the owner account, and the
+  agent resolves by external reference. The agent's Ethereum
+  address `0xdd022501B5E8A868d42D0f0cc7962c497efBFf0b` now answers
+  to the same identity on both chains. With this link, every
+  integration in this submission is proven on testnet.
 
 ## Why Concordium
 

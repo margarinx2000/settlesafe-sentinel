@@ -29,8 +29,9 @@ mainnet is where it reaches full strength:
   the registry, and behind the entry stands an identity-backed owner
   who can be held accountable — commercially, and if necessary through
   the chain's disclosure process. The CIS-8 external-key link
-  (mainnet index 10081; the testnet link is in progress, pending the
-  key holder's signature) extends the same accountability to the
+  (mainnet index 10081; the testnet link is proven — registered in
+  tx `4bdea516…ec49` and attached to the agent in tx
+  `c2f7b6cd…88bc`) extends the same accountability to the
   agent's Ethereum address, so the agent answers for itself on both
   chains with one identity behind it.
 - This is what makes the **Verified by Concordium** model meaningful

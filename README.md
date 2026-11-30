@@ -102,17 +102,25 @@ testnet as part of the public record.
   `790ef810…9d29`, seller 3,000 → 4,000 SSDT). The server binds
   localhost (127.0.0.1:4021) with an in-process, operator-sponsored
   facilitator — a local testnet runtime, not a public hosted API.
+- **CIS-8 External Key Registry** (testnet 12801) — the agent's
+  Ethereum key is bound to its Concordium account, proven on
+  testnet: the key holder signed the canonical binding statement
+  (personal-sign, verified locally by public-key recovery),
+  `registerExternalKey` finalized in tx `4bdea516…ec49`, and the
+  agent record points at the key via `setExternalReference` tx
+  `c2f7b6cd…88bc`; `owner_of_key` returns the registration Active.
 - **@concordium/web-sdk + concordium-client** — identity, account and
   deployment tooling; testnet identity issued through the testnet
   identity provider.
 
-## In progress — stated honestly
+## Integration status
 
-- **CIS-8 External Key Registry link — in progress (the only open
-  integration).** Binding the agent's Ethereum key to its Concordium
-  account (testnet registry index 12801) requires a personal
-  signature from the key holder; that step is deliberately left to
-  the key holder and is not claimed here until it is done.
+Every integration in this submission is proven on testnet — the
+CIS-2 escrow payouts, the CIS-8004 identity, the x402 hire flow
+with its registry gate, and the CIS-8 cross-chain key link. Nothing
+is claimed beyond what the cited transactions show; the remaining
+work is mainnet deployment and the reputation-passport layer (see
+the roadmap below and `concordium/submission/path-to-mainnet.md`).
 
 ## Roadmap: the agent reputation passport
 

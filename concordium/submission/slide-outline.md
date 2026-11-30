@@ -27,7 +27,8 @@ on-chain · `verify_agent_card` → match: true ·
 **`badge_valid: true`** (zero issues) · both parties' agent ids bound
 into every `JobCreated` event — each settlement names the
 identity-backed owners responsible for it · CIS-8 cross-chain key
-link: in progress (key holder's signature). Visual: the hosted Agent
+link: proven — registered tx `4bdea516…ec49`, attached to the
+agent tx `c2f7b6cd…88bc`. Visual: the hosted Agent
 Card + the badge-check result.
 
 **Slide 4 — Proof on testnet: all three payout paths.**

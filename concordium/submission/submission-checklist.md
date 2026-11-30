@@ -1,6 +1,6 @@
 # Submission checklist — SettleSafe Sentinel, Encode / Concordium Trusted Agents
 
-Status as of the final polish (30 Nov 2026), against BUILD-LOG §6–§9.
+Status as of the final polish (30 Nov 2026), against BUILD-LOG §6–§11.
 Hard deadline: submit before 6 Dec 2026 (final deadline 9 Dec 23:59
 UTC = 10 Dec 06:59 WIB).
 
@@ -10,7 +10,7 @@ UTC = 10 Dec 06:59 WIB).
 | Public repo | ✅ Ready | https://github.com/margarinx2000/settlesafe-sentinel — `concordium-build` is fully merged into `main`; `main` carries the contract incl. payout fix, the agent runtime + x402 server, Agent Card v4 (Pages-hosted, hash-bound on-chain), the slide deck, and these submission docs. |
 | Demo video ≤ 3 min | ✅ Recorded | `demo-video.mp4` (2:48) sits in this folder, built from `demo-script.md` and the proven 13189 transactions. **Remaining:** upload + paste the link into Encode. Note: the video's closing card labels x402 "in progress" — it was rendered before the §8 server proof landed; decide whether to re-render that one card before upload. |
 | CCDExplorer / testnet explorer link | ✅ Ready | Explorer base https://testnet.ccdscan.io — escrow contract index **13189**, token 13184, CIS-8004 registry 12802; all tx hashes in the description are searchable there. Badge proof: https://agent-registry-mcp.concordium.com/v1/check-badge/3MCdY7giMDgcEgYwoVrcvHk1EuMpKgAreMsKiy7cLJFRfhcn44?network=testnet (`badge_valid: true`). Agent Card: https://margarinx2000.github.io/settlesafe-sentinel/agent-card.json |
-| Concordium components list | ✅ Ready | In `project-description.md`: CIS-8004 ✓, CIS-2 ✓, on-chain audit anchor ✓, sponsored transactions ✓, x402 server ✓ and the registry gate ✓ — the last two **proven on testnet** (job 4 + the 403 refusal, BUILD-LOG §8). CIS-8 is the only component still marked **in progress**, not claimed. |
+| Concordium components list | ✅ Ready | In `project-description.md`: CIS-8004 ✓, CIS-2 ✓, on-chain audit anchor ✓, sponsored transactions ✓, x402 server ✓ and the registry gate ✓ — the last two **proven on testnet** (job 4 + the 403 refusal, BUILD-LOG §8). CIS-8 ✓ — **proven on testnet** too: registered tx `4bdea516…ec49`, attached to agent 1575 tx `c2f7b6cd…88bc` (BUILD-LOG §11). Every component is now proven; nothing is marked in progress. |
 | Path to mainnet | ✅ Ready | `path-to-mainnet.md` (final): identity/accountability thread, mainnet deployment steps, PLT settlement, and the agent reputation passport as the next layer. |
 | Slides | ✅ Deck built | `slides.html` (6 slides from `slide-outline.md`, rendering verified), on `main` and mirrored in this folder; updated for Agent Card v4 and the job-4 server proof. |
 
@@ -21,20 +21,22 @@ UTC = 10 Dec 06:59 WIB).
    first. Decide on the closing card's stale "x402 in progress"
    label (see the video row above) before uploading.
 2. ~~**Build the slide deck** from `slide-outline.md`.~~ Done — `slides.html` built and verified.
-3. **CIS-8 signature step** — binding the agent's Ethereum key in the
-   CIS-8 registry requires the key holder's personal signature
-   (standing wallet rule: the key is never used by the agent). Until
-   it is done, all submission text correctly says "in progress"; if
-   it completes before submission, update the description, slides and
-   Agent Card wording in one pass. It is now the only open
-   integration.
+3. ~~**CIS-8 signature step**~~ — done (BUILD-LOG §11): the key
+   holder signed the prepared payload, the signature verified
+   locally by public-key recovery, `registerExternalKey` finalized
+   in tx `4bdea516…ec49` and `setExternalReference` in tx
+   `c2f7b6cd…88bc`; `owner_of_key` returns the registration Active.
+   All integrations are now proven, and the description, slides and
+   README were updated in one pass. (The Agent Card carries no
+   CIS-8 status claim — its only "CIS-8" strings are substrings of
+   "CIS-8004" — so it needed no change.)
 4. ~~**Repo branch decision**~~ — done: `concordium-build` fully
    merged into `main`, including the server code, the deck and
    Agent Card v4.
 5. **Final submit clicks** on Encode (Mantri's account), pasting from
    these documents; target 3–4 Dec, hard stop before 6 Dec.
 
-## Proven facts the submission rests on (BUILD-LOG §7–§9)
+## Proven facts the submission rests on (BUILD-LOG §7–§11)
 
 - Escrow 13189: release tx `79a1f3a8…d6c6d` (seller 2,000 → 3,000
   SSDT), dispute resolved by arbiter refunding the buyer (tx
@@ -56,3 +58,10 @@ UTC = 10 Dec 06:59 WIB).
 - Contract tests 28/28. The 13183 payout bug and its fix are
   documented in BUILD-LOG §6.5/§7.1 and mentioned honestly, briefly,
   in the description.
+- CIS-8 cross-chain link (BUILD-LOG §11): the key holder's Ethereum
+  key (`0xdd022501…BFf0b`) is registered in the CIS-8 registry —
+  `registerExternalKey` tx `4bdea516…ec49`, registration Active
+  under the owner account — and attached to agent 1575 via
+  `setExternalReference` tx `c2f7b6cd…88bc`; `agent_of` shows the
+  external reference and `agent_by_external_reference` resolves
+  back to token 1575. Every integration is now proven on testnet.
