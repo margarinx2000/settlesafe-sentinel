@@ -52,7 +52,7 @@ UTC = 10 Dec 06:59 WIB).
 - CIS-8004 agentId 1575; Agent Card **v4** (SHA-256
   `919cca5c…09d`) hash-bound on-chain via setAgentURI tx
   `19b72e44…b8e3`; `verify_agent_card` match: true;
-  `badge_valid: true` (14/14 checks).
+  `badge_valid: true` (zero issues).
 - Contract tests 28/28. The 13183 payout bug and its fix are
   documented in BUILD-LOG §6.5/§7.1 and mentioned honestly, briefly,
   in the description.
