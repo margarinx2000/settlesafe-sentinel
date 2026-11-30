@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SettleSafe Sentinel — Sign a Message (CIS-8)</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 20px 16px 40px;
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #ffffff; color: #111111;
+    font-size: 19px; line-height: 1.5;
+  }
+  main { max-width: 560px; margin: 0 auto; }
+  h1 { font-size: 26px; margin: 4px 0 10px; }
+  p { margin: 10px 0; }
+  .safe {
+    background: #e8f7e8; border: 2px solid #1a7f1a; border-radius: 12px;
+    padding: 14px 16px; font-weight: 600;
+  }
+  .addr {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 15px; word-break: break-all;
+    background: #f0f0f0; border: 1px solid #bbb; border-radius: 8px;
+    padding: 10px 12px; margin: 8px 0;
+  }
+  button {
+    display: block; width: 100%; min-height: 60px;
+    font-size: 21px; font-weight: 700;
+    border: none; border-radius: 12px; cursor: pointer;
+    margin: 16px 0 8px; padding: 14px;
+    background: #0b5fff; color: #ffffff;
+  }
+  button:disabled { background: #9db8e8; cursor: not-allowed; }
+  button.copy { background: #1a7f1a; }
+  .warn {
+    display: none;
+    background: #fdecea; border: 3px solid #c81e1e; border-radius: 12px;
+    color: #8f1212; padding: 14px 16px; font-weight: 700; font-size: 20px;
+  }
+  .ok {
+    display: none;
+    background: #e8f7e8; border: 2px solid #1a7f1a; border-radius: 12px;
+    padding: 12px 16px; font-weight: 700;
+  }
+  .status { min-height: 28px; font-weight: 600; }
+  textarea {
+    width: 100%; min-height: 120px; font-size: 16px;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    border: 2px solid #111; border-radius: 10px; padding: 12px;
+    word-break: break-all;
+  }
+  #signSection, #resultSection { display: none; }
+  .step { font-size: 21px; font-weight: 700; margin-top: 26px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sign a message for SettleSafe Sentinel</h1>
+
+  <p class="safe">This page only asks your wallet to <b>sign a message</b>.
+  It is <b>not</b> a transaction. No token approval is requested, no gas is
+  spent, and <b>no funds can move</b>. The signature only proves that you own
+  the wallet address below, so it can be linked to the SettleSafe Sentinel
+  agent identity on Concordium (CIS-8).</p>
+
+  <p>The signature only works from this exact wallet address:</p>
+  <div class="addr" id="expectedAddr">0xdd022501B5E8A868d42D0f0cc7962c497efBFf0b</div>
+
+  <p class="step">Step 1 — Connect your wallet</p>
+  <p>Open this page inside the <b>Bitget Wallet</b> app (its built-in DApp
+  browser), then tap:</p>
+  <button id="connectBtn" type="button">Connect wallet</button>
+  <p class="status" id="connectStatus"></p>
+  <div class="addr" id="connectedAddr" style="display:none"></div>
+  <div class="warn" id="wrongAddrWarn">⚠ WRONG WALLET — the connected address
+  is NOT the one above. A signature from this address will NOT work. Please
+  switch to the correct account in Bitget Wallet and connect again.</div>
+  <div class="ok" id="rightAddrOk">✓ Correct wallet connected. You can sign now.</div>
+
+  <div id="signSection">
+    <p class="step">Step 2 — Sign the message</p>
+    <p>Your wallet will show a signing request. Check it says it is only
+    signing a message, then confirm in the wallet.</p>
+    <button id="signBtn" type="button">Sign message</button>
+    <p class="status" id="signStatus"></p>
+  </div>
+
+  <div id="resultSection">
+    <p class="step">Step 3 — Copy your signature and send it back</p>
+    <textarea id="sigOut" readonly></textarea>
+    <button id="copyBtn" type="button" class="copy">Copy signature</button>
+    <p class="status" id="copyStatus"></p>
+  </div>
+
+  <p id="noProvider" style="display:none; font-weight:700;">
+  No wallet was found on this page. Please open this page inside the
+  Bitget Wallet app's DApp browser, not in a normal web browser.</p>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var EXPECTED = "0xdd022501B5E8A868d42D0f0cc7962c497efBFf0b";
+  var MSG_HEX = "0x4349532d382f76312f63616e6f6e6963616c35428b0621271055662949b7f2c7eeebc365de6ddc6da8c726a6c67c5551bbd9013200000000000000000000000000004221332d34e1694168c2a0c0b3fd0f273809612cb13d000d5c2e00e85f50f796080000006569703135353a31080000006569703135353a3116000000736563703235366b312d756e636f6d707265737365644100000004e6999dcad769f314213985fe017e5205fe19e9e3456b700e4287c3295386f4e20ca25514039e82b6953cef7356c4af9a17be2d9ae471fbdfec38d2133f9e8a7d16000000657468657265756d2d706572736f6e616c2d7369676e";
+
+  var connectBtn = document.getElementById("connectBtn");
+  var connectStatus = document.getElementById("connectStatus");
+  var connectedAddr = document.getElementById("connectedAddr");
+  var wrongAddrWarn = document.getElementById("wrongAddrWarn");
+  var rightAddrOk = document.getElementById("rightAddrOk");
+  var signSection = document.getElementById("signSection");
+  var signBtn = document.getElementById("signBtn");
+  var signStatus = document.getElementById("signStatus");
+  var resultSection = document.getElementById("resultSection");
+  var sigOut = document.getElementById("sigOut");
+  var copyBtn = document.getElementById("copyBtn");
+  var copyStatus = document.getElementById("copyStatus");
+
+  var account = null;
+
+  function getProvider() {
+    if (window.bitkeep && window.bitkeep.ethereum) return window.bitkeep.ethereum;
+    if (window.ethereum) return window.ethereum;
+    return null;
+  }
+
+  function showAccount(addr) {
+    account = addr;
+    connectedAddr.style.display = "block";
+    connectedAddr.textContent = "Connected: " + addr;
+    var ok = addr && addr.toLowerCase() === EXPECTED.toLowerCase();
+    wrongAddrWarn.style.display = ok ? "none" : "block";
+    rightAddrOk.style.display = ok ? "block" : "none";
+    signSection.style.display = "block";
+    signBtn.disabled = !ok;
+    if (!ok) {
+      signStatus.textContent = "Signing is disabled until the correct wallet is connected.";
+    } else {
+      signStatus.textContent = "";
+    }
+  }
+
+  var provider = getProvider();
+  if (!provider) {
+    document.getElementById("noProvider").style.display = "block";
+    connectBtn.disabled = true;
+  }
+
+  connectBtn.addEventListener("click", function () {
+    var p = getProvider();
+    if (!p) {
+      connectStatus.textContent = "No wallet found. Open this page inside Bitget Wallet.";
+      return;
+    }
+    connectStatus.textContent = "Connecting… please approve in your wallet.";
+    p.request({ method: "eth_requestAccounts" }).then(function (accounts) {
+      if (accounts && accounts.length > 0) {
+        connectStatus.textContent = "Wallet connected.";
+        showAccount(accounts[0]);
+      } else {
+        connectStatus.textContent = "No account returned. Please try again.";
+      }
+    }).catch(function (err) {
+      connectStatus.textContent = "Connection failed or was cancelled: " +
+        (err && err.message ? err.message : err);
+    });
+  });
+
+  if (provider && provider.on) {
+    provider.on("accountsChanged", function (accounts) {
+      if (accounts && accounts.length > 0) showAccount(accounts[0]);
+    });
+  }
+
+  signBtn.addEventListener("click", function () {
+    var p = getProvider();
+    if (!p || !account) return;
+    signStatus.textContent = "Waiting for your signature in the wallet…";
+    // Bitget Wallet: signPersonalMessage with {msgHex, from}.
+    var req = p.request({
+      method: "signPersonalMessage",
+      params: { msgHex: MSG_HEX, from: account }
+    });
+    req.catch(function () {
+      // Fallback for providers that only expose standard personal_sign.
+      return p.request({ method: "personal_sign", params: [MSG_HEX, account] });
+    }).then(function (sig) {
+      sigOut.value = sig;
+      resultSection.style.display = "block";
+      signStatus.textContent = "Signed ✓ — now copy the signature below and send it back.";
+      resultSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    }).catch(function (err) {
+      signStatus.textContent = "Signing failed or was cancelled: " +
+        (err && err.message ? err.message : err);
+    });
+  });
+
+  function copySig() {
+    sigOut.focus();
+    sigOut.select();
+    function done() { copyStatus.textContent = "Copied ✓ — paste it into the chat and send it."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(sigOut.value).then(done).catch(function () {
+        document.execCommand("copy"); done();
+      });
+    } else {
+      document.execCommand("copy"); done();
+    }
+  }
+  copyBtn.addEventListener("click", copySig);
+  sigOut.addEventListener("click", function () { sigOut.select(); });
+})();
+</script>
+</body>
+</html>
